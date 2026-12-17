@@ -19,7 +19,7 @@ jobs:
 
       - name: Build CAD图纸核对工具.exe
         shell: pwsh
-        run: .\build.ps1
+        run: .\build.ps1 -ForceNuGetSdk
 
       - name: Setup Python and verify DXF comparison
         uses: actions/setup-python@v5
