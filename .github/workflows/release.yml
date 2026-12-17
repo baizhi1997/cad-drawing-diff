@@ -32,12 +32,12 @@ jobs:
 
       - name: Generate PDF Manual
         shell: pwsh
-        run: python tests/build_manual_pdf.py
+        run: python -X utf8 tests/build_manual_pdf.py
 
       - name: Smoke test pure DXF comparison with built EXE
         shell: pwsh
         run: |
-          python -c "
+          python -X utf8 -c "
           import ezdxf, subprocess
           from pathlib import Path
           Path('tests').mkdir(exist_ok=True)

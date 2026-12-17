@@ -4,7 +4,9 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent
-IMG_PATH = ROOT / "docs" / "preview.png"
+IMG_PATH = ROOT / "docs" / "preview.svg"
+if not IMG_PATH.exists():
+    IMG_PATH = ROOT / "docs" / "preview.png"
 if not IMG_PATH.exists():
     IMG_PATH = ROOT / "tests" / "result_test.png"
 HTML_PATH = ROOT / "tests" / "_manual.html"
@@ -19,8 +21,9 @@ def main():
     if IMG_PATH.exists():
         img_b64 = base64.b64encode(IMG_PATH.read_bytes()).decode("ascii")
 
+    mime = "image/svg+xml" if IMG_PATH.suffix.lower() == ".svg" else "image/png"
     img_block = (
-        f'<div class="figure"><img src="data:image/png;base64,{img_b64}" alt="云线核对效果图"/>'
+        f'<div class="figure"><img src="data:{mime};base64,{img_b64}" alt="云线核对效果图"/>'
         f'<div class="caption">图 1：云线自动圈选、微软雅黑背景遮罩标注及右侧变更汇总表示例（独立图层 REV_DIFF_CLOUD）</div></div>'
         if img_b64 else ""
     )

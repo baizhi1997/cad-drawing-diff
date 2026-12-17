@@ -2,7 +2,7 @@
 
 一款面向工程制图与审图校对的 **Windows 绿色免安装 CAD 图纸对比工具**。自动比对旧版与新版 CAD 图纸（`.dwg` / `.dxf`）的图面差异，并在新版图纸副本上以**标准修订云线**、**合理字号与中英兼容字体**、**独立图层**及**右侧变更汇总表**直接标出所有新增、修改与删除部位，避免漏标。
 
-![云线核对效果图](docs/preview.png)
+![云线核对效果图](docs/preview.svg)
 
 ## ✨ 核心特性
 
@@ -27,9 +27,9 @@
 
 ## 🚀 快速开始
 
-1. 从仓库根目录或 [Releases](../../releases) 下载 **`CAD图纸核对工具.exe`** 与 **`CAD图纸核对工具使用说明.pdf`**。
+1. 从 [Releases 页面](../../releases) 下载打包好的 **`CAD图纸核对工具.exe`** 与 **`CAD图纸核对工具使用说明.pdf`**。
 2. 双击运行 `CAD图纸核对工具.exe`，拖入或选择 **旧版图纸** 与 **新版图纸**，点击 **“开始核对并生成云线标注”**。
-3. 详细操作与参数说明请参阅 **[CAD图纸核对工具使用说明.pdf](CAD图纸核对工具使用说明.pdf)** 或 [使用说明.md](使用说明.md)。
+3. 详细操作与参数说明请参阅 Release 内的 **`CAD图纸核对工具使用说明.pdf`** 或仓库中的 [使用说明.md](使用说明.md)。
 
 ### 命令行批量模式
 
@@ -41,7 +41,7 @@ CAD图纸核对工具.exe --old old.dwg --new new.dwg --out result_核对标注.
 
 ## 🛠️ 从源码编译
 
-本机需 Windows 10/11（自带 `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`）；如需重编 AutoCAD 2024 .NET 插件 `src/CadDiffAcad2024.dll`，需本机安装 AutoCAD 2024（提供 `AcCoreMgd.dll` 与 `AcDbMgd.dll`）：
+本机需 Windows 10/11（自带 `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`）；执行 `build.bat` / `build.ps1` 时，若本机已安装 AutoCAD 2024（`AcCoreMgd.dll` / `AcDbMgd.dll`）会优先使用本地程序集，未安装时 `.\build.ps1 -ForceNuGetSdk` 可自动从 NuGet 拉取公开 SDK 参考程序集完成纯源码编译：
 
 ```powershell
 .\build.bat
@@ -49,9 +49,8 @@ CAD图纸核对工具.exe --old old.dwg --new new.dwg --out result_核对标注.
 
 ## 📁 目录结构
 
-- `CAD图纸核对工具.exe`：独立单文件可执行程序
-- `CAD图纸核对工具使用说明.pdf`：PDF 版图文使用说明
 - `使用说明.md`：Markdown 版简要说明
+- `docs/preview.svg`：核对结果示意图
 - `src/`：全部 C# 源代码（`Models.cs`、`DiffEngine.cs`、`CloudGeometry.cs`、`SnapshotCodec.cs`、`DxfEngine.cs`、`AcadPlugin.cs`、`AcadRunner.cs`、`MainForm.cs`、`Program.cs`）
 - `tests/`：基于 `ezdxf` 与 `accoreconsole.exe` 的自动化回归测试脚本
 - `build.bat` / `build.ps1`：一键编译脚本
