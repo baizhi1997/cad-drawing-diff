@@ -1,0 +1,65 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build CAD图纸核对工具.exe
+        shell: pwsh
+        run: .\build.ps1
+
+      - name: Setup Python and verify DXF comparison
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install ezdxf and pymupdf
+        shell: pwsh
+        run: python -m pip install ezdxf pymupdf
+
+      - name: Generate PDF Manual
+        shell: pwsh
+        run: python tests/build_manual_pdf.py
+
+      - name: Smoke test pure DXF comparison with built EXE
+        shell: pwsh
+        run: |
+          python -c "
+          import ezdxf, subprocess
+          from pathlib import Path
+          Path('tests').mkdir(exist_ok=True)
+          for is_new, fn in [(False, 'tests/ci_old.dxf'), (True, 'tests/ci_new.dxf')]:
+              d = ezdxf.new('R2013')
+              m = d.modelspace()
+              m.add_lwpolyline([(0,0),(200,0),(200,150),(0,150)], close=True)
+              m.add_text('V-102' if is_new else 'V-101', height=3.5, dxfattribs={'insert': (50, 60)})
+              d.saveas(fn)
+          r = subprocess.run(['./CAD图纸核对工具.exe', '--old', 'tests/ci_old.dxf', '--new', 'tests/ci_new.dxf', '--out', 'tests/ci_out.dxf', '--report', 'tests/ci_rep.tsv'], capture_output=True, text=True, encoding='utf-8')
+          print(r.stdout)
+          assert r.returncode == 0
+          rep = Path('tests/ci_rep.tsv').read_text(encoding='utf-8')
+          print(rep)
+          assert 'clusters=1' in rep
+          "
+
+      - name: Upload Release Assets on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            CAD图纸核对工具.exe
+            CAD图纸核对工具使用说明.pdf
+          generate_release_notes: true

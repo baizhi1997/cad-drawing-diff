@@ -1,0 +1,14 @@
+# Test outputs and temp files
+tests/*.dwg
+tests/*.dxf
+tests/*.pdf
+tests/*.png
+tests/*.tsv
+tests/_*
+*.bak
+*.dwl
+*.dwl2
+__pycache__/
+.vs/
+bin/
+obj/
